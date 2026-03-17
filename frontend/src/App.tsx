@@ -24,7 +24,7 @@ function App() {
         <GlobeView countriesGeoJson={countriesGeoJson} />
 
         {/* Legend overlay */}
-        <div className="absolute bottom-8 left-8 bg-gray-900/80 backdrop-blur-xl border border-white/10 rounded-2xl px-5 py-4 pointer-events-none">
+        <div className="absolute bottom-20 left-4 md:bottom-8 md:left-8 bg-gray-900/80 backdrop-blur-xl border border-white/10 rounded-2xl px-4 py-3 md:px-5 md:py-4 pointer-events-none">
           <p className="text-xs text-gray-500 mb-3 font-medium">나라를 클릭해 여행을 기록하세요</p>
           <div className="space-y-2">
             <LegendItem color="bg-amber-400" shadow="shadow-[0_0_8px_rgba(251,191,36,0.5)]" label="방문한 나라" />

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Map, BookOpen, Plus, ChevronLeft, ChevronRight, Star, Calendar, Wallet, MapPin } from 'lucide-react';
+import { Map, BookOpen, Plus, ChevronLeft, ChevronRight, Star, Calendar, Wallet, MapPin, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
 import { useStore } from '../../store/useStore';
 import { flagEmoji, COUNTRY_COORDS, CITY_COORDS } from '../../constants/countries';
@@ -35,13 +35,22 @@ export default function RightPanel() {
   } = useStore();
 
   const [view, setView] = useState<ViewMode>({ kind: 'list' });
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // When globe click changes selectedCountryCode → navigate to country view
   useEffect(() => {
     if (selectedCountryCode && selectedCountryName) {
       setView({ kind: 'country', code: selectedCountryCode, name: selectedCountryName });
+      if (isMobile) setSheetOpen(true);
     }
-  }, [selectedCountryCode, selectedCountryName]);
+  }, [selectedCountryCode, selectedCountryName, isMobile]);
 
   const goList = () => {
     setView({ kind: 'list' });
@@ -338,17 +347,55 @@ export default function RightPanel() {
     }
   };
 
-  return (
-    <div className="w-[420px] shrink-0 h-screen bg-gray-900/95 backdrop-blur-2xl border-l border-white/10 flex flex-col">
+  const panelContent = (
+    <>
       {renderHeader()}
       {(view.kind === 'list' || view.kind === 'country') && renderTabs(view.kind === 'country' ? view.code : undefined)}
-
       <div className="flex-1 overflow-y-auto p-5">
         {view.kind === 'list' && renderList()}
         {view.kind === 'country' && renderCountry(view.code, view.name)}
         {view.kind === 'detail' && renderDetail(view.code, view.name, view.itemId)}
         {view.kind === 'form' && renderForm(view.code, view.name)}
       </div>
+    </>
+  );
+
+  // ── Mobile: bottom sheet ──
+  if (isMobile) {
+    const sheetTitle = view.kind === 'list' ? '내 여행 기록' : (view as any).name;
+    const sheetFlag = view.kind !== 'list' ? flagEmoji((view as any).code) : null;
+    return (
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-gray-900/98 backdrop-blur-2xl border-t border-white/10 transition-transform duration-300 ease-out"
+        style={{ height: '87vh', transform: sheetOpen ? 'translateY(0)' : 'translateY(calc(87vh - 64px))' }}
+      >
+        {/* Drag handle */}
+        <button
+          onClick={() => setSheetOpen(o => !o)}
+          className="shrink-0 h-16 w-full flex flex-col items-center justify-center gap-2 px-5"
+        >
+          <div className="w-10 h-1 rounded-full bg-gray-600" />
+          <div className="flex items-center gap-2 w-full">
+            {sheetFlag && <span className="text-base leading-none">{sheetFlag}</span>}
+            <span className="text-sm font-bold text-white flex-1 text-left truncate">{sheetTitle}</span>
+            {view.kind === 'list' && (
+              <span className="text-xs text-gray-500 shrink-0">방문 {totalVisited}개국 · 계획 {totalPlanned}개국</span>
+            )}
+            <ChevronUp
+              size={16}
+              className={`text-gray-400 shrink-0 transition-transform duration-300 ${sheetOpen ? 'rotate-180' : ''}`}
+            />
+          </div>
+        </button>
+        {panelContent}
+      </div>
+    );
+  }
+
+  // ── Desktop: fixed right sidebar ──
+  return (
+    <div className="w-[420px] shrink-0 h-screen bg-gray-900/95 backdrop-blur-2xl border-l border-white/10 flex flex-col">
+      {panelContent}
     </div>
   );
 }

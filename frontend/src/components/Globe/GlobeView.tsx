@@ -5,22 +5,25 @@ import { useStore } from '../../store/useStore';
 import { COUNTRY_COORDS } from '../../constants/countries';
 
 const PANEL_WIDTH = 420;
+const MOBILE_BREAKPOINT = 768;
 
 interface GlobeViewProps {
   countriesGeoJson: { features: any[] } | null;
+}
+
+function getSize() {
+  const mobile = window.innerWidth < MOBILE_BREAKPOINT;
+  return { w: window.innerWidth - (mobile ? 0 : PANEL_WIDTH), h: window.innerHeight };
 }
 
 export default function GlobeView({ countriesGeoJson }: GlobeViewProps) {
   const globeRef = useRef<any>(null);
   const { plans, reviews, selectedCountryCode, hoveredCountryCode, sidebarHoverCode, globeFocusCoords, selectCountry, hoverCountry } = useStore();
 
-  const [size, setSize] = useState({
-    w: window.innerWidth - PANEL_WIDTH,
-    h: window.innerHeight,
-  });
+  const [size, setSize] = useState(getSize);
 
   useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth - PANEL_WIDTH, h: window.innerHeight });
+    const onResize = () => setSize(getSize());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
